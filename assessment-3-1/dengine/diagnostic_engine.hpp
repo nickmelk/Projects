@@ -1,19 +1,31 @@
 #ifndef DIAGNOSTIC_ENGINE_HPP
 #define DIAGNOSTIC_ENGINE_HPP
 
+#include "constants.hpp"
 #include "diagnostic_rule.hpp"
+
+#include <array>
 
 class DiagnosticEngine
 {
 public:
     template <typename T>
-    void evaluate(T reading, const DiagnosticRuleBase<T>& rule);
+    bool evaluate(T reading, const DiagnosticRuleBase<T>& rule);
 };
 
 template <typename T>
-void DiagnosticEngine::evaluate(T reading, const DiagnosticRuleBase<T>& rule)
+bool DiagnosticEngine::evaluate(T reading, const DiagnosticRuleBase<T>& rule)
 {
-    rule.logger().log(reading, rule.message(), rule.level());
+    if (!rule.evaluate(reading))
+    {
+        rule.logger().log(reading, rule.message(), rule.level());
+        return false;
+    }
+    else
+    {
+        rule.logger().log(reading, rule.message(), dengine::LogLevel::info);
+        return true;
+    }
 }
 
 #endif

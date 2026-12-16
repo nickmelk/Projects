@@ -1,4 +1,4 @@
-#include "assessment-3-1/dengine/dengine_constants.hpp"
+#include "assessment-3-1/dengine/constants.hpp"
 #include "assessment-3-1/dengine/diagnostic_engine.hpp"
 #include "assessment-3-1/dengine/logger.hpp"
 #include "assessment-3-1/dengine/rule_generator.hpp"
@@ -16,23 +16,19 @@ int main()
     constexpr float oil_pressure_reading {0.5F};
 
     auto ct_rule {generator.make_upper_limit(
-        dengine::coolant_temperature_limit,
-        dengine::msg_engine_overheat,
+        dengine::max_coolant_temperature, dengine::warning_coolant_temperature,
         *std::make_unique<FileLogger<int>>(dengine::LogLevel::warning, dengine::log_file)
     )};
     auto erpm_rule {generator.make_upper_limit(
-        dengine::engine_rpm_limit,
-        dengine::msg_engine_overspeed,
-        *std::make_unique<ConsoleLogger<unsigned int>>(dengine::LogLevel::info)
+        dengine::max_engine_rpm, dengine::warning_engine_rpm,
+        dlog::unsigned_int_logger
     )};
     auto bv_rule {generator.make_lower_limit(
-        dengine::battery_voltage_limit,
-        dengine::msg_low_battery_voltage,
-        *std::make_unique<ConsoleLogger<double>>(dengine::LogLevel::info)
+        dengine::min_battery_voltage, dengine::warning_battery_voltage,
+        dlog::float_logger
     )};
     auto op_rule {generator.make_lower_limit(
-        dengine::oil_pressure_limit,
-        dengine::msg_low_oil_pressure,
+        dengine::min_oil_pressure, dengine::warning_oil_pressure,
         *std::make_unique<FileLogger<float>>(dengine::LogLevel::warning, dengine::log_file)
     )};
 

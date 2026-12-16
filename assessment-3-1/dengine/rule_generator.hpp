@@ -1,7 +1,7 @@
 #ifndef RULE_GENERATOR_HPP
 #define RULE_GENERATOR_HPP
 
-#include "dengine_constants.hpp"
+#include "constants.hpp"
 #include "diagnostic_rule.hpp"
 #include "logger.hpp"
 

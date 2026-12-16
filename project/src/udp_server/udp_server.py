@@ -45,6 +45,7 @@ def generate_random_reading():
               ReadingType.COOLANT_TEMPERATURE):
             message.temperature_reading.value = random.randint(
                 TEMPERATURE_LOWER_BOUND, TEMPERATURE_UPPER_BOUND)
+            message.temperature_reading.type = type
         case ReadingType.ENGINE_RPM:
             message.rpm_reading.raw_value = str(random.randint(RPM_LOWER_BOUND,
                 RPM_UPPER_BOUND))
@@ -52,8 +53,10 @@ def generate_random_reading():
                 100 * 100)
         case ReadingType.BATTERY_VOLTAGE:
             message.voltage_reading.value = random.random() * BATTERY_VOLTAGE
+            message.voltage_reading.type = schema.VoltageReading.BATTERY_VOLTAGE
         case ReadingType.CAN_VOLTAGE:
             message.voltage_reading.value = random.random() * CAN_VOLTAGE
+            message.voltage_reading.type = schema.VoltageReading.CAN_VOLTAGE
         case ReadingType.SPEED_READING:
             message.speed_reading.value = random.randint(SPEED_LOWER_BOUND,
                 SPEED_UPPER_BOUND)

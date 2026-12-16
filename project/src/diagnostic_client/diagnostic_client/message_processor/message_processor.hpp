@@ -22,10 +22,15 @@ public:
 private:
     void loop(SharedMessageQueue& queue, const std::atomic_bool& is_running);
     void parse_reading(const ReadingMessage& reading);
+    void parse_temperature_reading(const TemperatureReading& reading, std::string_view message);
+    void parse_rpm_reading(const RPMReading& reading, std::string_view message);
+    void parse_voltage_reading(const VoltageReading& reading, std::string_view message);
 
     DiagnosticEngine m_engine;
     RuleGenerator m_generator;
     ThreadHandler m_handler;
+    int m_battery_voltage_failures {0};
+    int m_coolant_temperature_failures {0};
 };
 
 #endif

@@ -1,7 +1,7 @@
 #ifndef LOGGER_HPP
 #define LOGGER_HPP
 
-#include "dengine_constants.hpp"
+#include "constants.hpp"
 #include "file_handler.hpp"
 
 #include <chrono>
@@ -69,7 +69,7 @@ void ConsoleLogger<T>::log(T value, std::string_view msg, dengine::LogLevel leve
     const auto now {std::chrono::system_clock().now()};
     const auto time {std::chrono::system_clock::to_time_t(now)};
     std::cerr << std::put_time(std::localtime(&time), "%F %T: ")
-              << '[' << dengine::log_level_messages.at(level) << "] "
+              << '[' << dengine::log_level_messages.at(level) << "]: "
               << msg << " (" << value << ")\n";
 }
 
@@ -93,7 +93,7 @@ void FileLogger<T>::log(T value, std::string_view msg, dengine::LogLevel level)
     const auto now {std::chrono::system_clock().now()};
     const auto time {std::chrono::system_clock::to_time_t(now)};
     m_handler.log_file() << std::put_time(std::localtime(&time), "%F %T: ")
-                         << '[' << dengine::log_level_messages.at(level) << "] "
+                         << '[' << dengine::log_level_messages.at(level) << "]: "
                          << msg << " (" << value << ")\n";
     m_handler.log_file().flush();
 }

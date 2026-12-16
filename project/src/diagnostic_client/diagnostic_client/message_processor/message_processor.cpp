@@ -1,11 +1,12 @@
 #include "message_processor.hpp"
 
+#include "../../common/constants.hpp"
 #include "../../protobuf/schema.pb.h"
 #include "../../common/message.hpp"
 #include "../thread_handler/thread_handler.hpp"
 #include "../shared_message_queue/shared_message_queue.hpp"
 
-#include "assessment-3-1/dengine/dengine_constants.hpp"
+#include "assessment-3-1/dengine/constants.hpp"
 #include "assessment-3-1/dengine/diagnostic_engine.hpp"
 #include "assessment-3-1/dengine/rule_generator.hpp"
 #include "assessment-3-1/dengine/logger.hpp"
@@ -38,35 +39,114 @@ void MessageProcessor::parse_reading(const ReadingMessage& reading)
     switch (reading.reading_case())
     {
     case ReadingMessage::kTemperatureReading:
-        {
-            auto rule_tmp {m_generator.make_in_range(0, 130, reading.message(),
-                dengine::LogLevel::warning,
-                dlog::int_logger)};
-            auto rdt {reading.temperature_reading().value()};
-            m_engine.evaluate(rdt, *rule_tmp);
-            break;
-        }
+        parse_temperature_reading(reading.temperature_reading(),
+            reading.message());
+        break;
     case ReadingMessage::kRpmReading:
-        {
-            auto rule_rmp {m_generator.make_deviation<std::pair<unsigned int, float>, std::common_type_t<unsigned int, float>>(100.0F, reading.message(),
-                dengine::LogLevel::error, dlog::pair_logger)};
-            std::pair<unsigned int, float> rdrpm {reading.rpm_reading().value(), std::stof(reading.rpm_reading().raw_value())};
-            m_engine.evaluate(rdrpm, *rule_rmp);
-            break;
-        }
+        parse_rpm_reading(reading.rpm_reading(), reading.message());
+        break;
     case ReadingMessage::kVoltageReading:
-        {
-            auto rule_v {m_generator.make_in_range(4.8F, 5.2F, reading.message(),
-                dengine::LogLevel::warning, dlog::float_logger)};
-            auto rdv {reading.voltage_reading().value()};
-            m_engine.evaluate(rdv, *rule_v);
-            break;
-        }
+        parse_voltage_reading(reading.voltage_reading(), reading.message());
+        break;
     case ReadingMessage::kSpeedReading:
-        dlog::uint_logger.log(reading.speed_reading().value(), reading.message(), dengine::LogLevel::info);
+        dlog::uint_logger.log(reading.speed_reading().value(),
+            reading.message(), dengine::LogLevel::info);
         break;
     default:
-        dlog::int_logger.log(reading.temperature_reading().value(), unknown_reading, dengine::LogLevel::error);
+        dlog::int_logger.log(reading.temperature_reading().value(),
+            unknown_reading, dengine::LogLevel::error);
         break;
+    }
+}
+
+void MessageProcessor::parse_temperature_reading(
+    const TemperatureReading& reading, std::string_view message)
+{
+    switch (reading.type())
+    {
+    case TemperatureReading_Type_ENGINE_TEMPERATURE:
+    {
+        auto rule_et {m_generator.make_in_range(
+            constants::min_engine_temperature,
+            constants::max_engine_temperature, message,
+            dengine::LogLevel::warning, dlog::int_logger)};
+        auto rdet {reading.value()};
+        auto result {m_engine.evaluate(rdet, *rule_et)};
+        if (!result && m_coolant_temperature_failures >=
+            constants::max_coolant_temperature_failures)
+            dlog::float_logger.log(rdet, message, dengine::LogLevel::error);
+        break;
+    }
+    case TemperatureReading_Type_GEARBOX_TEMPERATURE:
+    {
+        auto rule_gt {m_generator.make_in_range(
+            constants::min_gearbox_temperature,
+            constants::max_gearbox_temperature, message,
+            dengine::LogLevel::warning, dlog::int_logger)};
+        auto rdgt {reading.value()};
+        m_engine.evaluate(rdgt, *rule_gt);
+        break;
+    }
+    case TemperatureReading_Type_COOLANT_TEMPERATURE:
+    {
+        auto rule_ct {m_generator.make_in_range(
+            constants::min_coolant_temperature,
+            constants::max_coolant_temperature, message,
+            dengine::LogLevel::warning, dlog::int_logger)};
+        auto rdct {reading.value()};
+        auto result {m_engine.evaluate(rdct, *rule_ct)};
+        if (!result)
+            ++m_coolant_temperature_failures;
+        else
+            m_coolant_temperature_failures = 0;
+        break;
+    }
+    default:
+        auto rule_tmp {m_generator.make_in_range(0, 130, message,
+            dengine::LogLevel::warning, dlog::int_logger)};
+        auto rdt {reading.value()};
+        m_engine.evaluate(rdt, *rule_tmp);
+        break;
+    }
+}
+
+void MessageProcessor::parse_rpm_reading(const RPMReading& reading,
+    std::string_view message)
+{
+    auto rule_rmp {m_generator.make_deviation<std::pair<unsigned int, float>,
+        std::common_type_t<unsigned int, float>>(100.0F, message,
+        dengine::LogLevel::error, dlog::pair_logger)};
+    std::pair<unsigned int, float> rdrpm {reading.value(),
+        std::stof(reading.raw_value())};
+    m_engine.evaluate(rdrpm, *rule_rmp);
+}
+
+void MessageProcessor::parse_voltage_reading(const VoltageReading& reading,
+    std::string_view message)
+{
+    if (reading.type() == VoltageReading_Type_BATTERY_VOLTAGE)
+    {
+        auto rule_v {m_generator.make_in_range(constants::min_battery_voltage,
+            constants::max_battery_voltage, message,
+            dengine::LogLevel::warning, dlog::float_logger)};
+        auto rdv {reading.value()};
+        auto result {m_engine.evaluate(rdv, *rule_v)};
+        if (!result)
+        {
+            ++m_battery_voltage_failures;
+            if (m_battery_voltage_failures
+                >= constants::max_battery_voltage_failures)
+                dlog::float_logger.log(rdv, message, dengine::LogLevel::error);
+        }
+        else
+            m_battery_voltage_failures = 0;
+    }
+    else
+    {
+        auto rule_v {m_generator.make_in_range(constants::min_can_voltage,
+            constants::max_can_voltage, message,
+            dengine::LogLevel::warning, dlog::float_logger)};
+        auto rdv {reading.value()};
+        m_engine.evaluate(rdv, *rule_v);
     }
 }
