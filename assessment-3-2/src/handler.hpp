@@ -1,5 +1,5 @@
-#ifndef HANDLER_H
-#define HANDLER_H
+#ifndef HANDLER_HPP
+#define HANDLER_HPP
 
 #include <cstdio>
 #include <string>

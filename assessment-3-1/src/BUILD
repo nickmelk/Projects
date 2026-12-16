@@ -4,14 +4,6 @@ cc_binary(
     name = "main",
     srcs = [
         "main.cpp",
-        "dengine/file_handler.cpp",
-        "dengine/logger_interface.cpp",
-        "dengine/constants.hpp",
-        "dengine/diagnostic_engine.hpp",
-        "dengine/diagnostic_rule.hpp",
-        "dengine/file_handler.hpp",
-        "dengine/logger_interface.hpp",
-        "dengine/sensor_reading.hpp",
     ],
     copts = [
         "-fdiagnostics-color=always",
@@ -19,5 +11,8 @@ cc_binary(
         "-Wextra",
         "-Wpedantic",
         "-std=c++17",
+    ],
+    deps = [
+        "//assessment-3-1/dengine:dengine",
     ],
 )

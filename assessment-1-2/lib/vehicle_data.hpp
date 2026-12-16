@@ -1,5 +1,5 @@
-#ifndef VEHICLE_DATA_H
-#define VEHICLE_DATA_H
+#ifndef VEHICLE_DATA_HPP
+#define VEHICLE_DATA_HPP
 
 #include <optional>
 

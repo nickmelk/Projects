@@ -1,5 +1,5 @@
-#ifndef SIGPROC_H
-#define SIGPROC_H
+#ifndef SIGPROC_HPP
+#define SIGPROC_HPP
 
 #include <cstddef>
 #include <iterator>

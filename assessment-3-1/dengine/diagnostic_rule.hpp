@@ -1,0 +1,162 @@
+#ifndef DIAGNOSTIC_RULE_HPP
+#define DIAGNOSTIC_RULE_HPP
+
+#include "logger.hpp"
+
+#include <cmath>
+
+template <typename T>
+class DiagnosticRule
+{
+public:
+    virtual ~DiagnosticRule() = default;
+    virtual bool evaluate(const T& value) const = 0;
+};
+
+template <typename T>
+class DiagnosticRuleBase : public DiagnosticRule<T>
+{
+public:
+    explicit DiagnosticRuleBase(int id, std::string_view message, dengine::LogLevel level,
+        Logger<T>& logger);
+    std::string_view message() const;
+    dengine::LogLevel level() const;
+    Logger<T>& logger() const;
+
+protected:
+    int m_id {};
+    std::string_view m_message {};
+    dengine::LogLevel m_level {};
+    Logger<T>& m_logger;
+};
+
+template <typename T>
+class LimitRule : public DiagnosticRuleBase<T>
+{
+public:
+    explicit LimitRule(T limit, int id, std::string_view message, dengine::LogLevel level,
+        Logger<T>& logger);
+
+protected:
+    T m_limit {};
+};
+
+template <typename T>
+class LowerLimitRule : public LimitRule<T>
+{
+public:
+    using LimitRule<T>::LimitRule;
+
+    bool evaluate(const T& value) const override;
+};
+
+template <typename T>
+class UpperLimitRule : public LimitRule<T>
+{
+public:
+    using LimitRule<T>::LimitRule;
+
+    bool evaluate(const T& value) const override;
+};
+
+template <typename T, typename U>
+class DeviationRule : public DiagnosticRuleBase<T>
+{
+public:
+    explicit DeviationRule(U max_deviation, int id, std::string_view message, dengine::LogLevel level,
+        Logger<T>& logger);
+    bool evaluate(const T& value) const override;
+
+private:
+    U m_max_deviation {};
+};
+
+template <typename T>
+class InRangeRule : public DiagnosticRuleBase<T>
+{
+public:
+    explicit InRangeRule(T min, T max, int id, std::string_view message, dengine::LogLevel level,
+        Logger<T>& logger);
+    bool evaluate(const T& value) const override;
+
+private:
+    T m_min {};
+    T m_max {};
+};
+
+template <typename T>
+DiagnosticRuleBase<T>::DiagnosticRuleBase(int id, std::string_view message, dengine::LogLevel level,
+    Logger<T>& logger)
+    : m_id {id}, m_message {message}, m_level {level}, m_logger {logger}
+{
+
+}
+
+template <typename T>
+std::string_view DiagnosticRuleBase<T>::message() const
+{
+    return m_message;
+}
+
+template <typename T>
+dengine::LogLevel DiagnosticRuleBase<T>::level() const
+{
+    return m_level;
+}
+
+template <typename T>
+Logger<T>& DiagnosticRuleBase<T>::logger() const
+{
+    return m_logger;
+}
+
+template <typename T>
+LimitRule<T>::LimitRule(T limit, int id, std::string_view message, dengine::LogLevel level,
+        Logger<T>& logger)
+    : DiagnosticRuleBase<T> {id, message, level, logger}, m_limit {limit}
+{
+
+}
+
+template <typename T>
+bool LowerLimitRule<T>::evaluate(const T& value) const
+{
+    return value >= this->m_limit;
+}
+
+template <typename T>
+bool UpperLimitRule<T>::evaluate(const T& value) const
+{
+    return value <= this->m_limit;
+}
+
+template <typename T, typename U>
+DeviationRule<T, U>::DeviationRule(U max_deviation, int id,
+    std::string_view message, dengine::LogLevel level, Logger<T>& logger)
+    : DiagnosticRuleBase<T> {id, message, level, logger},
+      m_max_deviation {max_deviation}
+{
+
+}
+
+template <typename T, typename U>
+bool DeviationRule<T, U>::evaluate(const T& value) const
+{
+    return std::abs(value.first-value.second) <= m_max_deviation;
+}
+
+template <typename T>
+InRangeRule<T>::InRangeRule(T min, T max, int id, std::string_view message, dengine::LogLevel level,
+        Logger<T>& logger)
+    : DiagnosticRuleBase<T> {id, message, level, logger}, m_min {min}, m_max {max}
+{
+
+}
+
+template <typename T>
+bool InRangeRule<T>::evaluate(const T& value) const
+{
+    return value >= m_min && value <= m_max;
+}
+
+#endif

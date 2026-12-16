@@ -7,7 +7,7 @@ A simple project that consists of a client and a server communicating through th
 Generate source code from the protobuf file:
 
 ```
-mkdir src/udp_client/gen/ && mkdir src/udp_server/gen/
+mkdir src/udp_client/protobuf/ && mkdir src/udp_server/protobuf/
 protoc --cpp_out=src/udp_client/gen/ schema.proto
 protoc --python_out=src/udp_server/gen/ schema.proto
 ```
@@ -15,7 +15,7 @@ protoc --python_out=src/udp_server/gen/ schema.proto
 Build the application using Bazel:
 
 ```
-bazel build //project:udp_client
+bazel run //project:diagnostic_client
 ```
 
 ## Usage
@@ -24,5 +24,5 @@ Launch the server and the client:
 
 ```
 python3 src/udp_server/udp_server.py
-./bazel-bin/project/udp_client
+./bazel-bin/project/diagnostic_client
 ```

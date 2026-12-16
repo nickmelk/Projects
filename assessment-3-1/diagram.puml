@@ -47,23 +47,13 @@ class FileLogger {
     - FileHandler m_handler
 }
 
-enum SensorReadingType {
-    unknown
-    coolant_temperature
-    engine_rpm
-    battery_voltage
-    oil_pressure
-}
-
 struct SensorReading<T> {
     + T value
-    + SensorReadingType type
 }
 
 LoggerInterface ..|> ConsoleLogger
 LoggerInterface ..|> FileLogger
 FileLogger --* FileHandler
 DiagnosticRule -o LoggerInterface
-SensorReading --* SensorReadingType
 
 @enduml

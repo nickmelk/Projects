@@ -1,5 +1,5 @@
-#ifndef SIGNAL_VALIDATOR_H
-#define SIGNAL_VALIDATOR_H
+#ifndef SIGNAL_VALIDATOR_HPP
+#define SIGNAL_VALIDATOR_HPP
 
 template <typename T, T Min, T Max>
 class SignalValidator

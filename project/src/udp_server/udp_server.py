@@ -1,7 +1,8 @@
 import random
 import socket
 import time
-import gen.schema_pb2 as schema
+
+import protobuf.schema_pb2 as schema
 
 
 TEMPERATURE_LOWER_BOUND = 50
@@ -19,8 +20,7 @@ INFO_MESSAGES = [
     "Engine temperature",
     "Gearbox temperature",
     "Coolant temperature",
-    "Engine RPM (raw)",
-    "Engine RPM (normalized)",
+    "Engine RPM",
     "Battery voltage (12V)",
     "CAN voltage (5V)",
     "Engine speed"
@@ -31,11 +31,10 @@ class ReadingType:
     ENGINE_TEMPERATURE = 0
     GEARBOX_TEMPERATURE = 1
     COOLANT_TEMPERATURE = 2
-    ENGINE_RPM_RAW = 3
-    ENGINE_RPM_NORMALIZED = 4
-    BATTERY_VOLTAGE = 5
-    CAN_VOLTAGE = 6
-    SPEED_READING = 7
+    ENGINE_RPM = 3
+    BATTERY_VOLTAGE = 4
+    CAN_VOLTAGE = 5
+    SPEED_READING = 6
 
 
 def generate_random_reading():
@@ -46,12 +45,11 @@ def generate_random_reading():
               ReadingType.COOLANT_TEMPERATURE):
             message.temperature_reading.value = random.randint(
                 TEMPERATURE_LOWER_BOUND, TEMPERATURE_UPPER_BOUND)
-        case ReadingType.ENGINE_RPM_RAW:
-            message.rpm_reading.value = random.randint(RPM_LOWER_BOUND,
-                RPM_UPPER_BOUND)
-        case ReadingType.ENGINE_RPM_NORMALIZED:
-            message.rpm_reading.value = (random.randint(RPM_LOWER_BOUND,
-                RPM_UPPER_BOUND) // 100 * 100)
+        case ReadingType.ENGINE_RPM:
+            message.rpm_reading.raw_value = str(random.randint(RPM_LOWER_BOUND,
+                RPM_UPPER_BOUND))
+            message.rpm_reading.value = (int(message.rpm_reading.raw_value) //
+                100 * 100)
         case ReadingType.BATTERY_VOLTAGE:
             message.voltage_reading.value = random.random() * BATTERY_VOLTAGE
         case ReadingType.CAN_VOLTAGE:
@@ -63,17 +61,18 @@ def generate_random_reading():
     return message
 
 
-def get_value(message):
+def get_value_string(message):
     name = message.WhichOneof("reading")
     match name:
         case "temperature_reading":
-            return message.temperature_reading.value
+            return f"{message.temperature_reading.value}"
         case "rpm_reading":
-            return message.rpm_reading.value
+            return (f"{message.rpm_reading.value} "
+                f"({message.rpm_reading.raw_value})")
         case "voltage_reading":
-            return message.voltage_reading.value
+            return f"{message.voltage_reading.value:.2g}"
         case "speed_reading":
-            return message.speed_reading.value
+            return f"{message.speed_reading.value}"
 
 
 def mainloop(udp_socket):
@@ -84,7 +83,7 @@ def mainloop(udp_socket):
         udp_socket.sendto(serialized_message, (IP_ADDRESS, PORT))
 
         print(f"Sent a packet: {len(serialized_message):3}B", end="")
-        print(f"{get_value(message):10.4g}", end="")
+        print(f"{get_value_string(message):>15}", end="")
         print(f"{message.message if message.message else "":>25}")
 
         time.sleep(random.uniform(0.1, 1.0))

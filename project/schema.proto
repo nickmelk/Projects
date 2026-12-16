@@ -12,13 +12,8 @@ message TemperatureReading {
 }
 
 message RPMReading {
-    enum Type {
-        RPM_RAW = 0;
-        RPM_NORMALIZED = 1;
-    }
-
     uint32 value = 1;
-    Type type = 2;
+    string raw_value = 2;
 }
 
 message VoltageReading {

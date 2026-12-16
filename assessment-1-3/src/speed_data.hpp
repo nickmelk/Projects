@@ -1,5 +1,5 @@
-#ifndef SPEED_DATA_H
-#define SPEED_DATA_H
+#ifndef SPEED_DATA_HPP
+#define SPEED_DATA_HPP
 
 #include "constants.hpp"
 
