@@ -21,7 +21,7 @@ int main()
     )};
     auto erpm_rule {generator.make_upper_limit(
         dengine::max_engine_rpm, dengine::warning_engine_rpm,
-        dlog::unsigned_int_logger
+        dlog::uint_logger
     )};
     auto bv_rule {generator.make_lower_limit(
         dengine::min_battery_voltage, dengine::warning_battery_voltage,

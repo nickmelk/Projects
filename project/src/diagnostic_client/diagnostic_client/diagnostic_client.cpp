@@ -25,4 +25,5 @@ void DiagnosticClient::stop()
         return;
 
     m_is_running = false;
+    m_queue.close();
 }

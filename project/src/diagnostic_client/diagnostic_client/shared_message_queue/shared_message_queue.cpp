@@ -19,6 +19,9 @@ std::optional<ReadingMessage> SharedMessageQueue::pop()
     std::unique_lock<std::mutex> lock(m_mutex);
     m_cv.wait(lock, [this]() {return !m_queue.empty() || m_is_closed;});
 
+    if (m_queue.empty() && m_is_closed)
+        return std::nullopt;
+
     return m_queue.pop();
 }
 

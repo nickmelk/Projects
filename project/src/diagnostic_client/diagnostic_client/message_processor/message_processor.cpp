@@ -16,8 +16,6 @@
 #include <iostream>
 #include <memory>
 #include <string>
-#include <type_traits>
-#include <utility>
 
 void MessageProcessor::start(SharedMessageQueue& queue,
     const std::atomic_bool& is_running)
@@ -72,9 +70,13 @@ void MessageProcessor::parse_temperature_reading(
             dengine::LogLevel::warning, dlog::int_logger)};
         auto rdet {reading.value()};
         auto result {m_engine.evaluate(rdet, *rule_et)};
-        if (!result && m_coolant_temperature_failures >=
-            constants::max_coolant_temperature_failures)
-            dlog::float_logger.log(rdet, message, dengine::LogLevel::error);
+        if (!result)
+        {
+            auto rule_ct_anomalies {m_generator.make_anomalies(
+                constants::max_coolant_temperature_failures,
+                message, dengine::LogLevel::error, dlog::int_logger)};
+            m_engine.evaluate(m_coolant_temperature_failures, *rule_ct_anomalies);
+        }
         break;
     }
     case TemperatureReading_Type_GEARBOX_TEMPERATURE:
@@ -102,7 +104,9 @@ void MessageProcessor::parse_temperature_reading(
         break;
     }
     default:
-        auto rule_tmp {m_generator.make_in_range(0, 130, message,
+        auto rule_tmp {m_generator.make_in_range(
+            constants::min_engine_temperature,
+            constants::max_engine_temperature, message,
             dengine::LogLevel::warning, dlog::int_logger)};
         auto rdt {reading.value()};
         m_engine.evaluate(rdt, *rule_tmp);
@@ -113,11 +117,9 @@ void MessageProcessor::parse_temperature_reading(
 void MessageProcessor::parse_rpm_reading(const RPMReading& reading,
     std::string_view message)
 {
-    auto rule_rmp {m_generator.make_deviation<std::pair<unsigned int, float>,
-        std::common_type_t<unsigned int, float>>(100.0F, message,
-        dengine::LogLevel::error, dlog::pair_logger)};
-    std::pair<unsigned int, float> rdrpm {reading.value(),
-        std::stof(reading.raw_value())};
+    auto rule_rmp {m_generator.make_deviation(constants::max_rpm_deviation,
+        message, dengine::LogLevel::error, dlog::float_logger)};
+    auto rdrpm {std::abs(std::stof(reading.raw_value())-reading.value())};
     m_engine.evaluate(rdrpm, *rule_rmp);
 }
 
@@ -134,9 +136,10 @@ void MessageProcessor::parse_voltage_reading(const VoltageReading& reading,
         if (!result)
         {
             ++m_battery_voltage_failures;
-            if (m_battery_voltage_failures
-                >= constants::max_battery_voltage_failures)
-                dlog::float_logger.log(rdv, message, dengine::LogLevel::error);
+            auto rule_v_anomalies {m_generator.make_anomalies(
+                constants::max_battery_voltage_failures,
+                message, dengine::LogLevel::error, dlog::int_logger)};
+            m_engine.evaluate(m_battery_voltage_failures, *rule_v_anomalies);
         }
         else
             m_battery_voltage_failures = 0;

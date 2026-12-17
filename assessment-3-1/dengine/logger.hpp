@@ -7,13 +7,6 @@
 #include <chrono>
 #include <iostream>
 #include <string_view>
-#include <utility>
-
-inline std::ostream& operator<<(std::ostream& out, const std::pair<unsigned int, float>& p)
-{
-    out << '(' << p.first << ", " << p.second << ')';
-    return out;
-}
 
 template <typename T>
 class Logger
@@ -102,7 +95,6 @@ namespace dlog
 {
     inline ConsoleLogger<unsigned int> uint_logger {dengine::LogLevel::info};
     inline ConsoleLogger<int> int_logger {dengine::LogLevel::info};
-    inline ConsoleLogger<std::pair<unsigned int, float>> pair_logger {dengine::LogLevel::info};
     inline ConsoleLogger<float> float_logger {dengine::LogLevel::info};
 }
 

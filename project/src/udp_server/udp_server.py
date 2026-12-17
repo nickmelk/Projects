@@ -7,8 +7,8 @@ import protobuf.schema_pb2 as schema
 
 TEMPERATURE_LOWER_BOUND = 50
 TEMPERATURE_UPPER_BOUND = 150
-RPM_LOWER_BOUND = 6000
-RPM_UPPER_BOUND = 8000
+RPM_LOWER_BOUND = 1000.0
+RPM_UPPER_BOUND = 3000.0
 BATTERY_VOLTAGE = 12
 CAN_VOLTAGE = 5
 SPEED_LOWER_BOUND = 0
@@ -47,10 +47,10 @@ def generate_random_reading():
                 TEMPERATURE_LOWER_BOUND, TEMPERATURE_UPPER_BOUND)
             message.temperature_reading.type = type
         case ReadingType.ENGINE_RPM:
-            message.rpm_reading.raw_value = str(random.randint(RPM_LOWER_BOUND,
+            message.rpm_reading.raw_value = str(random.uniform(RPM_LOWER_BOUND,
                 RPM_UPPER_BOUND))
-            message.rpm_reading.value = (int(message.rpm_reading.raw_value) //
-                100 * 100)
+            message.rpm_reading.value = (round(float(
+                message.rpm_reading.raw_value)/100) * 100)
         case ReadingType.BATTERY_VOLTAGE:
             message.voltage_reading.value = random.random() * BATTERY_VOLTAGE
             message.voltage_reading.type = schema.VoltageReading.BATTERY_VOLTAGE
