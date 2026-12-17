@@ -47,10 +47,11 @@ def generate_random_reading():
                 TEMPERATURE_LOWER_BOUND, TEMPERATURE_UPPER_BOUND)
             message.temperature_reading.type = type
         case ReadingType.ENGINE_RPM:
-            message.rpm_reading.raw_value = str(random.uniform(RPM_LOWER_BOUND,
-                RPM_UPPER_BOUND))
+            message.rpm_reading.raw_value = str(round(random.uniform(
+                RPM_LOWER_BOUND, RPM_UPPER_BOUND), 2))
             message.rpm_reading.value = (round(float(
-                message.rpm_reading.raw_value)/100) * 100)
+                message.rpm_reading.raw_value)/100) * 100 + (
+                    random.randint(-100, 100) if random.random() >= 0.5 else 0))
         case ReadingType.BATTERY_VOLTAGE:
             message.voltage_reading.value = random.random() * BATTERY_VOLTAGE
             message.voltage_reading.type = schema.VoltageReading.BATTERY_VOLTAGE
