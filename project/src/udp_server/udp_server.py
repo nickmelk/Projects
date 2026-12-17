@@ -5,16 +5,18 @@ import time
 import protobuf.schema_pb2 as schema
 
 
-TEMPERATURE_LOWER_BOUND = 50
-TEMPERATURE_UPPER_BOUND = 150
-RPM_LOWER_BOUND = 1000.0
-RPM_UPPER_BOUND = 3000.0
-BATTERY_VOLTAGE = 12
-CAN_VOLTAGE = 5
-SPEED_LOWER_BOUND = 0
-SPEED_UPPER_BOUND = 150
+ENGINE_TEMPERATURE_RANGE = (-10, 140)
+GEARBOX_TEMPERATURE_RANGE = (-10, 100)
+COOLANT_TEMPERATURE_RANGE = (-50, 130)
+RPM_RANGE = (1000.0, 2000.0)
+BATTERY_VOLTAGE_RANGE = (9.5, 15.8)
+CAN_VOLTAGE_RANGE = (3.8, 6.2)
+SPEED_RANGE = (0, 100)
+
 IP_ADDRESS = "127.0.0.1"
 PORT = 5005
+
+PRECISION = 2
 
 INFO_MESSAGES = [
     "Engine temperature",
@@ -37,31 +39,56 @@ class ReadingType:
     SPEED_READING = 6
 
 
-def generate_random_reading():
-    type = random.randint(0, len(INFO_MESSAGES)-1)
+def generate_random_reading(type):
     message = schema.ReadingMessage()
     match type:
-        case (ReadingType.ENGINE_TEMPERATURE | ReadingType.GEARBOX_TEMPERATURE |
-              ReadingType.COOLANT_TEMPERATURE):
+        case (ReadingType.ENGINE_TEMPERATURE):
             message.temperature_reading.value = random.randint(
-                TEMPERATURE_LOWER_BOUND, TEMPERATURE_UPPER_BOUND)
-            message.temperature_reading.type = type
+                *ENGINE_TEMPERATURE_RANGE
+            )
+            message.temperature_reading.type = (
+                schema.TemperatureReading.ENGINE_TEMPERATURE
+            )
+        case (ReadingType.GEARBOX_TEMPERATURE):
+            message.temperature_reading.value = random.randint(
+                *GEARBOX_TEMPERATURE_RANGE
+            )
+            message.temperature_reading.type = (
+                schema.TemperatureReading.GEARBOX_TEMPERATURE
+            )
+        case (ReadingType.COOLANT_TEMPERATURE):
+            message.temperature_reading.value = random.randint(
+                *COOLANT_TEMPERATURE_RANGE
+            )
+            message.temperature_reading.type = (
+                schema.TemperatureReading.COOLANT_TEMPERATURE
+            )
         case ReadingType.ENGINE_RPM:
-            message.rpm_reading.raw_value = str(round(random.uniform(
-                RPM_LOWER_BOUND, RPM_UPPER_BOUND), 2))
-            message.rpm_reading.value = (round(float(
-                message.rpm_reading.raw_value)/100) * 100 + (
-                    random.randint(-100, 100) if random.random() >= 0.5 else 0))
+            message.rpm_reading.raw_value = str(
+                round(random.uniform(*RPM_RANGE), PRECISION)
+            )
+            normalized = round(float(message.rpm_reading.raw_value)/100) * 100
+            offset = random.randint(-100, 100) if random.random() >= 0.5 else 0
+            message.rpm_reading.value = normalized + offset
         case ReadingType.BATTERY_VOLTAGE:
-            message.voltage_reading.value = random.random() * BATTERY_VOLTAGE
-            message.voltage_reading.type = schema.VoltageReading.BATTERY_VOLTAGE
+            message.voltage_reading.value = round(
+                random.uniform(*BATTERY_VOLTAGE_RANGE), PRECISION
+            )
+            message.voltage_reading.type = (
+                schema.VoltageReading.BATTERY_VOLTAGE
+            )
         case ReadingType.CAN_VOLTAGE:
-            message.voltage_reading.value = random.random() * CAN_VOLTAGE
-            message.voltage_reading.type = schema.VoltageReading.CAN_VOLTAGE
+            message.voltage_reading.value = round(
+                random.uniform(*CAN_VOLTAGE_RANGE), PRECISION
+            )
+            message.voltage_reading.type = (
+                schema.VoltageReading.CAN_VOLTAGE
+            )
         case ReadingType.SPEED_READING:
-            message.speed_reading.value = random.randint(SPEED_LOWER_BOUND,
-                SPEED_UPPER_BOUND)
-    message.message = INFO_MESSAGES[type] if random.random() >= 0.5 else ""
+            message.speed_reading.value = random.randint(
+                *SPEED_RANGE
+            )
+    message.message = INFO_MESSAGES[type] if random.random() >= 0.0 else ""
     return message
 
 
@@ -81,13 +108,14 @@ def get_value_string(message):
 
 def mainloop(udp_socket):
     while True:
-        message = generate_random_reading()
+        type = random.randint(0, len(INFO_MESSAGES)-1)
+        message = generate_random_reading(type)
 
         serialized_message = message.SerializeToString()
         udp_socket.sendto(serialized_message, (IP_ADDRESS, PORT))
 
         print(f"Sent a packet: {len(serialized_message):3}B", end="")
-        print(f"{get_value_string(message):>15}", end="")
+        print(f"{get_value_string(message):>18}", end="")
         print(f"{message.message if message.message else "":>25}")
 
         time.sleep(random.uniform(0.1, 1.0))

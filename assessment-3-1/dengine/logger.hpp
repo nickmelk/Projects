@@ -4,98 +4,50 @@
 #include "constants.hpp"
 #include "file_handler.hpp"
 
-#include <chrono>
-#include <iostream>
 #include <string_view>
 
-template <typename T>
 class Logger
 {
 public:
     virtual ~Logger() = default;
-    virtual void log(T value, std::string_view msg, dengine::LogLevel level) = 0;
+    virtual void log(std::string_view message, dengine::LogLevel level) = 0;
     virtual void set_log_level(dengine::LogLevel level) = 0;
 };
 
-template <typename T>
-class ConsoleLogger : public Logger<T>
+class LoggerBase : public Logger
 {
 public:
-    explicit ConsoleLogger(dengine::LogLevel level);
-    void log(T value, std::string_view msg, dengine::LogLevel level) override;
+    explicit LoggerBase(dengine::LogLevel level = dengine::LogLevel::info);
     void set_log_level(dengine::LogLevel level) override;
 
-private:
-    dengine::LogLevel m_level {dengine::LogLevel::info};
-};
-
-template <typename T>
-class FileLogger : public Logger<T>
-{
-public:
-    explicit FileLogger(dengine::LogLevel level, const char* log_file);
-    void log(T value, std::string_view msg, dengine::LogLevel level) override;
-    void set_log_level(dengine::LogLevel level) override;
-
-private:
-    FileHandler m_handler;
+protected:
     dengine::LogLevel m_level {};
 };
 
-template <typename T>
-ConsoleLogger<T>::ConsoleLogger(dengine::LogLevel level)
-    : m_level {level}
+class ConsoleLogger : public LoggerBase
 {
+public:
+    using LoggerBase::LoggerBase;
 
-}
+    void log(std::string_view msg, dengine::LogLevel level) override;
+};
 
-template <typename T>
-void ConsoleLogger<T>::set_log_level(dengine::LogLevel level)
+class FileLogger : public LoggerBase
 {
-    if (level != m_level)
-        m_level = level;
-}
+public:
+    explicit FileLogger(dengine::LogLevel level, const char* log_file);
+    void log(std::string_view msg, dengine::LogLevel level) override;
 
-template <typename T>
-void ConsoleLogger<T>::log(T value, std::string_view msg, dengine::LogLevel level)
-{
-    const auto now {std::chrono::system_clock().now()};
-    const auto time {std::chrono::system_clock::to_time_t(now)};
-    std::cerr << std::put_time(std::localtime(&time), "%F %T: ")
-              << '[' << dengine::log_level_messages.at(level) << "]: "
-              << msg << " (" << value << ")\n";
-}
-
-template <typename T>
-FileLogger<T>::FileLogger(dengine::LogLevel level, const char* log_file)
-    : m_handler {log_file}, m_level {level}
-{
-
-}
-
-template <typename T>
-void FileLogger<T>::set_log_level(dengine::LogLevel level)
-{
-    if (level != m_level)
-        m_level = level;
-}
-
-template <typename T>
-void FileLogger<T>::log(T value, std::string_view msg, dengine::LogLevel level)
-{
-    const auto now {std::chrono::system_clock().now()};
-    const auto time {std::chrono::system_clock::to_time_t(now)};
-    m_handler.log_file() << std::put_time(std::localtime(&time), "%F %T: ")
-                         << '[' << dengine::log_level_messages.at(level) << "]: "
-                         << msg << " (" << value << ")\n";
-    m_handler.log_file().flush();
-}
+private:
+    FileHandler m_handler;
+};
 
 namespace dlog
 {
-    inline ConsoleLogger<unsigned int> uint_logger {dengine::LogLevel::info};
-    inline ConsoleLogger<int> int_logger {dengine::LogLevel::info};
-    inline ConsoleLogger<float> float_logger {dengine::LogLevel::info};
+    inline ConsoleLogger console_logger {};
+    inline FileLogger file_logger {
+        dengine::LogLevel::warning, dengine::log_file
+    };
 }
 
 #endif

@@ -13,19 +13,19 @@ class RuleGenerator
 public:
     template <typename T>
     std::unique_ptr<DiagnosticRuleBase<T>> make_lower_limit(T limit,
-        std::string_view message, dengine::LogLevel level, Logger<T>& logger);
+        std::string_view message, dengine::LogLevel level, Logger& logger);
     template <typename T>
     std::unique_ptr<DiagnosticRuleBase<T>> make_upper_limit(T limit,
-        std::string_view message, dengine::LogLevel level, Logger<T>& logger);
+        std::string_view message, dengine::LogLevel level, Logger& logger);
     template <typename T>
     std::unique_ptr<DiagnosticRuleBase<T>> make_in_range(T min, T max,
-        std::string_view message, dengine::LogLevel level, Logger<T>& logger);
+        std::string_view message, dengine::LogLevel level, Logger& logger);
     template <typename T>
     std::unique_ptr<DiagnosticRuleBase<T>> make_deviation(T max_deviation,
-        std::string_view message, dengine::LogLevel level, Logger<T>& logger);
+        std::string_view message, dengine::LogLevel level, Logger& logger);
     template <typename T>
     std::unique_ptr<DiagnosticRuleBase<T>> make_anomalies(T max_anomalies,
-        std::string_view message, dengine::LogLevel level, Logger<T>& logger);
+        std::string_view message, dengine::LogLevel level, Logger& logger);
 
 private:
     int m_id_counter {0};
@@ -33,7 +33,7 @@ private:
 
 template <typename T>
 std::unique_ptr<DiagnosticRuleBase<T>> RuleGenerator::make_lower_limit(
-    T limit, std::string_view message, dengine::LogLevel level, Logger<T>& logger)
+    T limit, std::string_view message, dengine::LogLevel level, Logger& logger)
 {
     return std::make_unique<LowerLimitRule<T>>(limit, m_id_counter++, message,
         level, logger);
@@ -41,7 +41,7 @@ std::unique_ptr<DiagnosticRuleBase<T>> RuleGenerator::make_lower_limit(
 
 template <typename T>
 std::unique_ptr<DiagnosticRuleBase<T>> RuleGenerator::make_upper_limit(T limit,
-    std::string_view message, dengine::LogLevel level, Logger<T>& logger)
+    std::string_view message, dengine::LogLevel level, Logger& logger)
 {
     return std::make_unique<UpperLimitRule<T>>(limit, m_id_counter++, message,
         level, logger);
@@ -49,7 +49,7 @@ std::unique_ptr<DiagnosticRuleBase<T>> RuleGenerator::make_upper_limit(T limit,
 
 template <typename T>
 std::unique_ptr<DiagnosticRuleBase<T>> RuleGenerator::make_in_range(T min,
-    T max, std::string_view message, dengine::LogLevel level, Logger<T>& logger)
+    T max, std::string_view message, dengine::LogLevel level, Logger& logger)
 {
     return std::make_unique<InRangeRule<T>>(min, max, m_id_counter++, message,
         level, logger);
@@ -57,7 +57,7 @@ std::unique_ptr<DiagnosticRuleBase<T>> RuleGenerator::make_in_range(T min,
 
 template <typename T>
 std::unique_ptr<DiagnosticRuleBase<T>> RuleGenerator::make_deviation(T max_deviation,
-    std::string_view message, dengine::LogLevel level, Logger<T>& logger)
+    std::string_view message, dengine::LogLevel level, Logger& logger)
 {
     return std::make_unique<DeviationRule<T>>(max_deviation, m_id_counter++,
         message, level, logger);
@@ -65,7 +65,7 @@ std::unique_ptr<DiagnosticRuleBase<T>> RuleGenerator::make_deviation(T max_devia
 
 template <typename T>
 std::unique_ptr<DiagnosticRuleBase<T>> RuleGenerator::make_anomalies(T max_anomalies,
-    std::string_view message, dengine::LogLevel level, Logger<T>& logger)
+    std::string_view message, dengine::LogLevel level, Logger& logger)
 {
     return std::make_unique<AnomaliesRule<T>>(max_anomalies, m_id_counter++,
         message, level, logger);
