@@ -18,7 +18,7 @@ PORT = 5005
 
 PRECISION = 2
 
-INFO_MESSAGES = [
+INFO_MESSAGES = (
     "Engine temperature",
     "Gearbox temperature",
     "Coolant temperature",
@@ -26,7 +26,7 @@ INFO_MESSAGES = [
     "Battery voltage (12V)",
     "CAN voltage (5V)",
     "Engine speed"
-]
+)
 
 
 class ReadingType:

@@ -13,26 +13,26 @@ namespace dengine
         error,
     };
 
-    inline constexpr int max_coolant_temperature {120};
-    inline constexpr unsigned int max_engine_rpm {7000U};
-    inline constexpr double min_battery_voltage {10.5};
-    inline constexpr float min_oil_pressure {1.0F};
+    constexpr int max_coolant_temperature {120};
+    constexpr unsigned int max_engine_rpm {7000U};
+    constexpr double min_battery_voltage {10.5};
+    constexpr float min_oil_pressure {1.0F};
 
-    inline constexpr std::string_view warning_coolant_temperature {
+    constexpr std::string_view warning_coolant_temperature {
         "Engine overheat"
     };
-    inline constexpr std::string_view warning_engine_rpm {
+    constexpr std::string_view warning_engine_rpm {
         "Engine overspeed"
     };
-    inline constexpr std::string_view warning_battery_voltage {
+    constexpr std::string_view warning_battery_voltage {
         "Low battery voltage"
     };
-    inline constexpr std::string_view warning_oil_pressure {
+    constexpr std::string_view warning_oil_pressure {
         "Low oil pressure"
     };
 
-    inline constexpr const char* log_file {"message.log"};
-    inline constexpr int log_levels {3};
+    constexpr const char* log_file {"message.log"};
+    constexpr int log_levels {3};
 
     using LogLevelMessageMap = std::unordered_map<dengine::LogLevel,
         std::string_view>;

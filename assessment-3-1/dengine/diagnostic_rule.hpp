@@ -8,15 +8,15 @@ class DiagnosticRule
 {
 public:
     virtual ~DiagnosticRule() = default;
-    virtual bool evaluate(const T& value) const = 0;
+    virtual bool evaluate(T value) const = 0;
 };
 
 template <typename T>
 class DiagnosticRuleBase : public DiagnosticRule<T>
 {
 public:
-    explicit DiagnosticRuleBase(int id, std::string_view message, dengine::LogLevel level,
-        Logger& logger);
+    explicit DiagnosticRuleBase(int id, std::string_view message,
+        dengine::LogLevel level, Logger& logger);
     std::string_view message() const;
     dengine::LogLevel level() const;
     Logger& logger() const;
@@ -32,8 +32,10 @@ template <typename T>
 class LimitRule : public DiagnosticRuleBase<T>
 {
 public:
-    explicit LimitRule(T limit, int id, std::string_view message, dengine::LogLevel level,
-        Logger& logger);
+    explicit LimitRule(T limit, int id, std::string_view message,
+        dengine::LogLevel level, Logger& logger);
+    
+    T limit() const;
 
 protected:
     T m_limit {};
@@ -45,7 +47,7 @@ class LowerLimitRule : public LimitRule<T>
 public:
     using LimitRule<T>::LimitRule;
 
-    bool evaluate(const T& value) const override;
+    bool evaluate(T value) const override;
 };
 
 template <typename T>
@@ -54,7 +56,7 @@ class UpperLimitRule : public LimitRule<T>
 public:
     using LimitRule<T>::LimitRule;
 
-    bool evaluate(const T& value) const override;
+    bool evaluate(T value) const override;
 };
 
 template <typename T>
@@ -63,7 +65,9 @@ class DeviationRule : public DiagnosticRuleBase<T>
 public:
     explicit DeviationRule(T max_deviation, int id, std::string_view message,
         dengine::LogLevel level, Logger& logger);
-    bool evaluate(const T& value) const override;
+
+    T max_deviation() const;
+    bool evaluate(T value) const override;
 
 private:
     T m_max_deviation {};
@@ -73,9 +77,12 @@ template <typename T>
 class InRangeRule : public DiagnosticRuleBase<T>
 {
 public:
-    explicit InRangeRule(T min, T max, int id, std::string_view message, dengine::LogLevel level,
-        Logger& logger);
-    bool evaluate(const T& value) const override;
+    explicit InRangeRule(T min, T max, int id, std::string_view message,
+        dengine::LogLevel level, Logger& logger);
+
+    T min() const;
+    T max() const;
+    bool evaluate(T value) const override;
 
 private:
     T m_min {};
@@ -88,7 +95,9 @@ class AnomaliesRule : public DiagnosticRuleBase<T>
 public:
     explicit AnomaliesRule(T max_anomalies, int id, std::string_view message,
         dengine::LogLevel level, Logger& logger);
-    bool evaluate(const T& value) const override;
+
+    T max_anomalies() const;
+    bool evaluate(T value) const override;
 
 private:
     T m_max_anomalies {};
@@ -129,13 +138,19 @@ LimitRule<T>::LimitRule(T limit, int id, std::string_view message, dengine::LogL
 }
 
 template <typename T>
-bool LowerLimitRule<T>::evaluate(const T& value) const
+T LimitRule<T>::limit() const
+{
+    return m_limit;
+}
+
+template <typename T>
+bool LowerLimitRule<T>::evaluate(T value) const
 {
     return value >= this->m_limit;
 }
 
 template <typename T>
-bool UpperLimitRule<T>::evaluate(const T& value) const
+bool UpperLimitRule<T>::evaluate(T value) const
 {
     return value <= this->m_limit;
 }
@@ -150,7 +165,13 @@ DeviationRule<T>::DeviationRule(T max_deviation, int id,
 }
 
 template <typename T>
-bool DeviationRule<T>::evaluate(const T& value) const
+T DeviationRule<T>::max_deviation() const
+{
+    return m_max_deviation;
+}
+
+template <typename T>
+bool DeviationRule<T>::evaluate(T value) const
 {
     return value <= m_max_deviation;
 }
@@ -164,7 +185,19 @@ InRangeRule<T>::InRangeRule(T min, T max, int id, std::string_view message, deng
 }
 
 template <typename T>
-bool InRangeRule<T>::evaluate(const T& value) const
+T InRangeRule<T>::min() const
+{
+    return min;
+}
+
+template <typename T>
+T InRangeRule<T>::max() const
+{
+    return max;
+}
+
+template <typename T>
+bool InRangeRule<T>::evaluate(T value) const
 {
     return value >= m_min && value <= m_max;
 }
@@ -179,7 +212,13 @@ AnomaliesRule<T>::AnomaliesRule(T max_anomalies, int id,
 }
 
 template <typename T>
-bool AnomaliesRule<T>::evaluate(const T& value) const
+T AnomaliesRule<T>::max_anomalies() const
+{
+    return m_max_anomalies;
+}
+
+template <typename T>
+bool AnomaliesRule<T>::evaluate(T value) const
 {
     return value <= m_max_anomalies;
 }

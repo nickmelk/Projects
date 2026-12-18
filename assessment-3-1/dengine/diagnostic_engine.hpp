@@ -4,20 +4,23 @@
 #include "constants.hpp"
 #include "diagnostic_rule.hpp"
 #include "formatter.hpp"
-
-#include <array>
+#include "sensor_reading.hpp"
 
 class DiagnosticEngine
 {
 public:
     template <typename T>
-    bool evaluate(T reading, const DiagnosticRuleBase<T>& rule);
+    bool evaluate(const SensorReading<T>& reading,
+        const DiagnosticRuleBase<T>& rule);
+    template <typename T>
+    bool evaluate(T value, const DiagnosticRuleBase<T>& rule);
 };
 
 template <typename T>
-bool DiagnosticEngine::evaluate(T reading, const DiagnosticRuleBase<T>& rule)
+bool DiagnosticEngine::evaluate(const SensorReading<T>& reading,
+    const DiagnosticRuleBase<T>& rule)
 {
-    if (!rule.evaluate(reading))
+    if (!rule.evaluate(reading.value))
     {
         rule.logger().log(Formatter::format(reading, rule.message()),
             rule.level());
@@ -25,10 +28,21 @@ bool DiagnosticEngine::evaluate(T reading, const DiagnosticRuleBase<T>& rule)
     }
     else
     {
-        rule.logger().log(Formatter::format(reading, rule.message()),
-            dengine::LogLevel::info);
+        rule.logger().log(Formatter::format(reading), dengine::LogLevel::info);
         return true;
     }
+}
+
+template <typename T>
+bool DiagnosticEngine::evaluate(T value, const DiagnosticRuleBase<T>& rule)
+{
+    if (!rule.evaluate(value))
+    {
+        rule.logger().log(Formatter::format(value, rule.message()),
+            rule.level());
+        return false;
+    }
+    return true;
 }
 
 #endif

@@ -7,15 +7,15 @@ A simple project that consists of a client and a server communicating through th
 Generate source code from the protobuf file:
 
 ```
-mkdir src/udp_client/protobuf/ && mkdir src/udp_server/protobuf/
-protoc --cpp_out=src/udp_client/gen/ schema.proto
-protoc --python_out=src/udp_server/gen/ schema.proto
+mkdir src/diagnostic_client/protobuf/ && mkdir src/udp_server/protobuf/
+protoc --cpp_out=src/diagnostic_client/protobuf/ schema.proto
+protoc --python_out=src/udp_server/protobuf/ schema.proto
 ```
 
 Build the application using Bazel:
 
 ```
-bazel run //project:diagnostic_client
+bazel build //project:diagnostic_client
 ```
 
 ## Usage

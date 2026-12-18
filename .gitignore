@@ -2,3 +2,4 @@
 bazel-*
 build/
 MODULE.bazel.lock
+message.log
