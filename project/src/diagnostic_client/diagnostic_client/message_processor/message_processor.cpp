@@ -13,6 +13,7 @@
 #include "assessment-3-1/dengine/sensor_reading.hpp"
 
 #include <atomic>
+#include <cmath>
 #include <functional>
 #include <iostream>
 #include <memory>
@@ -83,25 +84,11 @@ void MessageProcessor::parse_reading(const ReadingMessage& reading)
         parse_voltage_reading(reading.voltage_reading(), reading.message());
         break;
     case ReadingMessage::kSpeedReading:
-        {
-            SensorReading<unsigned int> sr {
-                reading.speed_reading().value(), reading.message()
-            };
-            dlog::file_logger.log(
-                Formatter::format(sr), dengine::LogLevel::info
-            );
-            break;
-        }
+        parse_speed_reading(reading.speed_reading(), reading.message());
+        break;
     default:
-        {
-            SensorReading<int> ur {
-                reading.temperature_reading().value(), reading.message()
-            };
-            dlog::file_logger.log(
-                Formatter::format(ur), dengine::LogLevel::error
-            );
-            break;
-        }
+        parse_unknown_reading(reading.temperature_reading(), reading.message());
+        break;
     }
 }
 
@@ -157,9 +144,8 @@ void MessageProcessor::parse_temperature_reading(
 void MessageProcessor::parse_rpm_reading(const RPMReading& reading,
     std::string_view message)
 {
-    SensorReading<float> rpmr {
-        std::abs(std::stof(reading.raw_value())-reading.value()), message
-    };
+    auto deviation {std::abs(std::stof(reading.raw_value())-reading.value())};
+    SensorReading<float> rpmr {deviation, message};
     m_engine.evaluate(rpmr, *m_rmp_rule);
 }
 
@@ -187,4 +173,18 @@ void MessageProcessor::parse_voltage_reading(const VoltageReading& reading,
             canvr, *m_voltage_rules[VoltageReading_Type_CAN_VOLTAGE]
         );
     }
+}
+
+void MessageProcessor::parse_speed_reading(const SpeedReading& reading,
+    std::string_view message)
+{
+    SensorReading<unsigned int> sr {reading.value(), message};
+    dlog::file_logger.log(Formatter::format(sr), dengine::LogLevel::info);
+}
+
+void MessageProcessor::parse_unknown_reading(const TemperatureReading& reading,
+    std::string_view message)
+{
+    SensorReading<int> ur {reading.value(), message};
+    dlog::file_logger.log(Formatter::format(ur), dengine::LogLevel::error);
 }
